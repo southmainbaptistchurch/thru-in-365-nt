@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thru in 365</title>
+<meta name="description" content="South Main’s Thru in 365 New Testament reading plan: one chapter a day, with ESV text and audio.">
+<meta name="theme-color" content="#fbf6ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1528" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Thru in 365">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="South Main Baptist Church">
+<meta property="og:title" content="Thru in 365 · South Main Baptist Church">
+<meta property="og:description" content="Read through the New Testament together, one chapter a day. Starts January 18.">
+<meta property="og:url" content="https://southmainbaptistchurch.github.io/thru-in-365-2027/">
+<meta name="twitter:card" content="summary">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Platypi:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ── Theme (South Main palette) ───────────────────── */
+  :root {
+    --ink: #003462; --text: #252525; --muted: #6b7280; --line: #ebe2cc;
+    --paper: #fbf6ea; --card: #ffffff; --accent: #fbad18; --accent-text: #9c6800; --accent-soft: #fef1d2;
+    --done: #2f6b4f; --done-soft: #e6f1ea; --track: #f1e8d3; --btn-text: #fbf6ea;
+    --passage-size: 19px;
+  }
+  :root[data-theme="dark"] {
+    --ink: #fbf6ea; --text: #e6e0d2; --muted: #a3adbf; --line: #24375c;
+    --paper: #0b1528; --card: #111f39; --accent: #fbad18; --accent-text: #fbad18; --accent-soft: #3a2f12;
+    --done: #7cc49c; --done-soft: #17261e; --track: #24375c; --btn-text: #0b1528;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      --ink: #fbf6ea; --text: #e6e0d2; --muted: #a3adbf; --line: #24375c;
+      --paper: #0b1528; --card: #111f39; --accent: #fbad18; --accent-text: #fbad18; --accent-soft: #3a2f12;
+      --done: #7cc49c; --done-soft: #17261e; --track: #24375c; --btn-text: #0b1528;
+    }
+  }
+  /* Logos: color version on light, white version on dark */
+  .on-dark { display: none !important; }
+  :root[data-theme="dark"] .on-light { display: none !important; }
+  :root[data-theme="dark"] .on-dark { display: block !important; }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .on-light { display: none !important; }
+    :root[data-theme="auto"] .on-dark { display: block !important; }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--text);
+    font-family: "Figtree", system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; }
+  a { color: var(--accent-text); }
+  .wrap { max-width: 680px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 8px) 20px calc(env(safe-area-inset-bottom) + 96px); }
+
+  /* ── Top bar ───────────────────────────────────────── */
+  .testbar { background: #b42318; color: #fff; font: 600 12px "Figtree", sans-serif; text-align: center; padding: 6px; letter-spacing: .04em; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 14px; }
+  .brand { background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; }
+  .brand img { height: 26px; width: auto; display: block; }
+  .topbtns { display: flex; gap: 8px; }
+  .iconbtn.spin svg { animation: spin .8s linear infinite; }
+  .iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+
+  /* ── Plan progress bar ─────────────────────────────── */
+  .planbar { margin: 0 0 14px; }
+  .planbar .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .bar { height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s ease; min-width: 6px; }
+
+  /* ── Day switch ────────────────────────────────────── */
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--track); border-radius: 12px; padding: 4px; gap: 4px; }
+  .seg button { border: none; background: transparent; padding: 9px 4px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .seg button:disabled { opacity: .35; cursor: default; }
+
+  .dayhead { text-align: center; margin: 18px 0 2px; }
+  .date { font-family: "Platypi", Georgia, serif; font-size: clamp(21px, 6vw, 26px); color: var(--ink); font-weight: 600; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .linkbtn { background: none; border: none; color: var(--accent-text); font-weight: 600; font-size: 14px; cursor: pointer; padding: 6px; }
+
+  /* ── Reading card ──────────────────────────────────── */
+  .reading { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 18px; margin-top: 16px; }
+  .label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; }
+  .ref { font-family: "Platypi", Georgia, serif; font-size: 27px; color: var(--ink); margin: 4px 0 12px; font-weight: 600; padding-right: 96px; }
+  .donetag { position: absolute; top: 18px; right: 18px; background: var(--done-soft); color: var(--done); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; display: none; }
+  .is-complete .donetag { display: inline-block; }
+
+  /* audio player */
+  .player { display: flex; align-items: center; gap: 12px; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
+  .play { flex: none; width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--ink); color: var(--paper); display: grid; place-items: center; cursor: pointer; }
+  .play svg { width: 16px; height: 16px; fill: currentColor; }
+  .ptrack { flex: 1; min-width: 0; }
+  .ptitle { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .ptime { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  input[type=range].scrub { width: 100%; -webkit-appearance: none; appearance: none; height: 4px; border-radius: 99px; background: var(--track); outline: none; margin: 6px 0 2px; }
+  input[type=range].scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: none; }
+  input[type=range].scrub::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: none; }
+  .speed { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 600; cursor: pointer; min-width: 46px; }
+
+  .passage { font-family: "Figtree", system-ui, sans-serif; font-size: var(--passage-size); line-height: 1.6; color: var(--text); }
+  .passage h2, .passage h3, .passage h4 { font-family: "Platypi", Georgia, serif; font-size: 17px; font-weight: 600; color: var(--ink); margin: 24px 0 6px; }
+  .passage p { margin: 0 0 14px; }
+  .passage .chapter-num { font-family: "Platypi", Georgia, serif; font-weight: 600; color: var(--ink); font-size: 1.3em; margin-right: 4px; }
+  .passage .verse-num { font-family: "Figtree", sans-serif; font-size: .55em; color: var(--muted); vertical-align: super; font-weight: 500; }
+  .passage a.copyright, .passage .copyright { font-family: "Figtree", sans-serif; font-size: 12px; color: var(--muted); text-decoration: none; }
+  /* Poetry: ESV puts each line in a block span AND a <br>, which doubled the gaps */
+  .passage p.block-indent { margin-left: .6em; line-height: 1.5; }
+  .passage .line { display: block; padding-left: 1.5em; text-indent: -1.5em; }
+  .passage .line + br { display: none; }
+  .passage .begin-line-group, .passage .end-line-group { display: none; }
+
+  .complete { display: block; width: 100%; margin: 20px 0 0; padding: 16px; border-radius: 12px; border: 2px solid var(--ink); background: var(--ink); color: var(--btn-text); font-weight: 600; font-size: 16px; cursor: pointer; }
+  .complete.is-done { background: var(--done-soft); color: var(--done); border-color: var(--done); }
+
+  /* "Resources for Matthew" card under Mark as complete */
+  .rescard { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--accent-soft); border: none; border-radius: 16px; padding: 16px; margin-top: 14px; cursor: pointer; color: var(--ink); }
+  .rescard .ic { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--paper); display: grid; place-items: center; color: var(--accent-text); }
+  .rescard .ic svg { width: 22px; height: 22px; }
+  .rescard .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rescard .t b { font-family: "Platypi", Georgia, serif; font-weight: 600; font-size: 18px; }
+  .rescard .t span { font-size: 13px; color: var(--text); }
+  .rescard .go { color: var(--accent-text); font-size: 20px; }
+
+  /* ── Rest Day ──────────────────────────────────────── */
+  .rest { background: var(--accent-soft); border-radius: 18px; padding: 24px 22px; margin-top: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+  .rest .ic { width: 52px; height: 52px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; color: var(--accent-text); }
+  .rest .ic svg { width: 26px; height: 26px; }
+  .rest .when { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; }
+  .rest h1 { margin: 0; font-family: "Platypi", Georgia, serif; font-weight: 600; font-size: 34px; color: var(--ink); }
+  .rest p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text); }
+  .weekhead { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; margin: 20px 0 8px; }
+  .wk { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 6px; cursor: pointer; }
+  .wk .dn { width: 36px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+  .wk .r { flex: 1; font-family: "Platypi", Georgia, serif; font-size: 16px; color: var(--ink); }
+  .wk .ok { font-size: 12px; font-weight: 600; color: var(--done); }
+  .wk .chev { color: var(--muted); }
+
+  /* ── Plan list ─────────────────────────────────────── */
+  .listtop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 4px 0 0; }
+  .listhead { font-family: "Platypi", Georgia, serif; font-size: 24px; color: var(--ink); font-weight: 600; }
+  .listtop .range { font-size: 12px; color: var(--muted); }
+  .month { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; margin: 18px 0 6px; }
+  .row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 5px; cursor: pointer; }
+  .row .d { width: 56px; flex: none; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .row .d b { font-size: 15px; color: var(--ink); letter-spacing: 0; margin-right: 3px; }
+  .row .r { flex: 1; min-width: 0; font-family: "Platypi", Georgia, serif; font-size: 16px; color: var(--ink); }
+  .row .chev { color: var(--muted); font-size: 16px; }
+  .row.is-rest .r { color: var(--muted); font-style: italic; }
+  .row.is-today { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text) inset; }
+  .tag { font: 700 10px "Figtree", sans-serif; color: var(--accent-text); letter-spacing: .08em; text-transform: uppercase; margin-left: 8px; font-style: normal; }
+  .row .ok { color: var(--done); font-size: 13px; font-weight: 700; }
+
+  /* ── Resources ─────────────────────────────────────── */
+  .pagehead h1 { margin: 4px 0 0; font-family: "Platypi", Georgia, serif; font-weight: 600; font-size: 30px; color: var(--ink); }
+  .pagehead p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .chiprow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 12px; }
+  .chip { background: var(--ink); color: var(--paper); border-radius: 99px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+  .chipnote { font-size: 13px; color: var(--muted); }
+  .res { display: flex; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 10px; text-decoration: none; color: inherit; }
+  .res .ic { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent-text); }
+  .res .ic svg { width: 22px; height: 22px; }
+  .res .b { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .res .ty { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; }
+  .res .ti { font-family: "Platypi", Georgia, serif; font-weight: 600; font-size: 18px; color: var(--ink); margin-top: 2px; }
+  .res .so { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+  .res .de { font-size: 14px; line-height: 1.55; color: var(--text); margin-top: 8px; }
+  .res .ext { flex: none; color: var(--muted); font-size: 16px; }
+  .browse { display: block; width: 100%; text-align: center; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 6px; }
+  .bk { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; margin-bottom: 6px; cursor: pointer; }
+  .bk .n { flex: 1; font-family: "Platypi", Georgia, serif; font-size: 16px; color: var(--ink); }
+  .bk .c { font-size: 12px; color: var(--muted); }
+  .bk .chev { color: var(--muted); font-size: 16px; }
+  .bk.now { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text) inset; }
+  .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 16px; padding: 22px 18px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+  /* ── Home ──────────────────────────────────────────── */
+  .hero { text-align: center; padding: 26px 8px 8px; }
+  .hero .logo { width: 168px; height: auto; margin: 0 auto 18px; }
+  .hero h1 { font-family: "Platypi", Georgia, serif; font-size: 32px; color: var(--ink); margin: 18px 0 8px; }
+  .hero p { color: var(--muted); font-size: 16px; line-height: 1.5; margin: 0 auto; max-width: 320px; }
+  .hero .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--done-soft); color: var(--done); display: grid; place-items: center; margin: 40px auto 0; }
+  .countdown { margin: 24px auto 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; max-width: 300px; }
+  .countdown b { display: block; font-family: "Platypi", Georgia, serif; font-size: 40px; color: var(--ink); line-height: 1; }
+  .countdown span { font-size: 13px; color: var(--muted); }
+  .cta { display: inline-block; margin-top: 22px; padding: 14px 22px; border-radius: 12px; border: none; background: var(--ink); color: var(--btn-text); font-weight: 600; font-size: 16px; cursor: pointer; }
+
+  .install { margin: 24px 0 0; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 16px; padding: 16px 40px 16px 18px; position: relative; display: flex; gap: 14px; align-items: flex-start; }
+  .install > img { flex: none; width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,17,57,.18); }
+  .install h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+  .install p { margin: 0; font-size: 14px; color: var(--text); line-height: 1.55; }
+  .install .x { position: absolute; top: 8px; right: 8px; border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px 8px; }
+  .shareicon { display: inline-block; vertical-align: -3px; width: 16px; height: 16px; }
+  .install .installbtn { margin-top: 12px; padding: 10px 16px; border: none; border-radius: 10px; background: var(--ink); color: var(--btn-text); font-weight: 600; cursor: pointer; }
+
+  /* ── States ────────────────────────────────────────── */
+  .state { text-align: center; color: var(--muted); padding: 48px 12px; font-size: 15px; line-height: 1.5; }
+  .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; margin: 0 auto 12px; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .retry { margin-top: 12px; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 14px; color: var(--ink); cursor: pointer; }
+
+  footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); line-height: 1.5; text-align: center; }
+  footer a { color: var(--muted); }
+  footer > * + * { margin-top: 10px; }
+  footer .copy { margin-bottom: 0; font-size: 11px; line-height: 1.5; }
+  .smline { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
+  .smline img { width: 36px; height: 36px; display: block; }
+  .smline b { color: var(--ink); font-weight: 600; }
+  .endorse { margin: 40px 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .endorse span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .endorse img { height: 30px; width: auto; opacity: .9; }
+  .sheetbrand { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.45; color: var(--muted); }
+  .sheetbrand img { width: 32px; height: 32px; flex: none; }
+  .sheetbrand b { color: var(--ink); font-weight: 600; }
+  .reshead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pill { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer; }
+  .soon { background: var(--accent-soft); border-radius: 18px; padding: 28px 22px 24px; margin-top: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+  .soon .ic { width: 52px; height: 52px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; color: var(--accent-text); }
+  .soon .when { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; }
+  .soon h2 { margin: 0; font-family: "Platypi", Georgia, serif; font-weight: 600; font-size: 26px; color: var(--ink); line-height: 1.2; }
+  .soon p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text); }
+
+  /* ── Tab bar ───────────────────────────────────────── */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+  .tabs button { flex: 1; max-width: 200px; border: none; background: none; padding: 10px 0 8px; color: var(--muted); font-size: 11px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tabs button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tabs button.on { color: var(--ink); font-weight: 600; }
+
+  /* ── Settings sheet ────────────────────────────────── */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 10; display: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; background: var(--card); border-radius: 18px 18px 0 0; padding: 18px 20px calc(env(safe-area-inset-bottom) + 22px); max-width: 680px; margin: 0 auto; transform: translateY(110%); transition: transform .25s ease; }
+  .sheet.open { transform: none; }
+  .sheet h3 { margin: 0 0 16px; font-size: 16px; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
+  .sheet .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 14px 0 8px; font-weight: 600; }
+  .sizes { display: flex; align-items: center; gap: 10px; }
+  .sizes button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-family: "Figtree", system-ui, sans-serif; font-weight: 600; cursor: pointer; }
+  .sizes .dots { flex: 1; display: flex; justify-content: space-between; padding: 0 6px; }
+  .sizes .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--track); }
+  .sizes .dots i.on { background: var(--accent); }
+  .sample { font-family: "Figtree", system-ui, sans-serif; font-size: var(--passage-size); color: var(--text); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="testbar" class="testbar" hidden></div>
+<div class="wrap">
+  <div class="top">
+    <button class="brand" id="brand" aria-label="Thru in 365 home">
+      <img class="on-light" src="logo-compact.svg" alt="Thru in 365">
+      <img class="on-dark" src="logo-compact-white.svg" alt="Thru in 365">
+    </button>
+    <div class="topbtns">
+      <button class="iconbtn" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
+      <button class="iconbtn" id="openSettings" aria-label="Display settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5h11v2M8.5 5v14M6.5 19h4"/><path d="M14 13v-1.5h7V13M17.5 11.5V19M16 19h3"/></svg></button>
+    </div>
+  </div>
+
+  <main id="view"><div class="state"><div class="spinner"></div>Loading…</div></main>
+
+  <footer>
+    <div class="smline" id="smline"><img src="sm-mark.svg" alt="" width="36" height="36"><span>A reading plan from <b>South Main Baptist Church</b></span></div>
+    <div>Scripture text and audio: <a href="https://www.esv.org" target="_blank" rel="noopener">ESV.org</a></div>
+    <p class="copy">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), copyright © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</p>
+  </footer>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="today" id="tabToday">
+    <svg viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5c-.8 0-1.5-.7-1.5-1.5v-13zM13 4h5.5c.8 0 1.5.7 1.5 1.5v13c0 .8-.7 1.5-1.5 1.5H13V4z"/></svg>Today
+  </button>
+  <button data-tab="plan" id="tabPlan">
+    <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Plan
+  </button>
+  <button data-tab="resources" id="tabRes">
+    <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Resources
+  </button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Display settings">
+  <h3>Display <button class="linkbtn" id="closeSettings">Done</button></h3>
+  <div class="lbl">Text size</div>
+  <div class="sizes">
+    <button id="smaller" aria-label="Smaller text" style="font-size:14px">A</button>
+    <div class="dots" id="sizeDots"></div>
+    <button id="larger" aria-label="Larger text" style="font-size:22px">A</button>
+  </div>
+  <div class="sample">In the beginning was the Word.</div>
+  <div class="lbl">Appearance</div>
+  <div class="seg" id="themeSeg">
+    <button data-theme="auto">Auto</button>
+    <button data-theme="light">Light</button>
+    <button data-theme="dark">Dark</button>
+  </div>
+  <div class="sheetbrand"><img src="sm-mark.svg" alt="" width="32" height="32"><div><b>Thru in 365</b> is a reading plan from South Main Baptist Church.</div></div>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+/* ═════════════ Settings ═════════════ */
+const HELPER_URL = "https://script.google.com/macros/s/AKfycbxBwZJlTatYurgsfLK26u2Nzkq1MQKoiA_XTAlMWt_Zpu1SU7Wd5v0yQQvc7zx4o-HoPA/exec";
+const APP_NAME = "Thru in 365";
+const WELCOME = "Read through the New Testament together, one chapter a day.";
+const CHURCH = "South Main";
+const SIZES = [16, 17.5, 19, 21, 23.5, 26];       // passage text sizes
+const K = { done: "dr.done.v2", size: "dr.size", theme: "dr.theme", hideInstall: "dr.hideInstall" };
+const BOOKS = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
+
+/* ═════════════ Helpers ═════════════ */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const isoLocal = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parseIso = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const shiftIso = (s, n) => { const d = parseIso(s); d.setDate(d.getDate() + n); return isoLocal(d); };
+const daysBetween = (a, b) => Math.round((parseIso(b) - parseIso(a)) / 86400000);
+const fmt = (s, o) => parseIso(s).toLocaleDateString(undefined, o);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const mmss = t => !isFinite(t) ? "--:--" : Math.floor(t / 60) + ":" + pad(Math.floor(t % 60));
+const isRestRef = r => /^rest\s*day$/i.test(String(r).trim());
+const isRestDay = d => !!d && d.readings.length > 0 && d.readings.every(r => isRestRef(r.reference));
+// "1 John 2:3-5" → "1 John", "Matthew 3" → "Matthew", "Jude" → "Jude"
+const bookOf = ref => String(ref).trim().replace(/\s+\d+([:.\-–]\S*)?(\s*[-–]\s*\S+)?$/, "").trim();
+const sameBook = (a, b) => a.toLowerCase().replace(/\s+/g, " ") === b.toLowerCase().replace(/\s+/g, " ");
+
+/* ═════════════ Test mode (?today=YYYY-MM-DD, ?tab=Plan-Test) and day links (?date=YYYY-MM-DD) ═════════════ */
+const params = new URLSearchParams(location.search);
+const isIsoParam = k => /^\d{4}-\d{2}-\d{2}$/.test(params.get(k) || "") ? params.get(k) : null;
+const TEST_TODAY = isIsoParam("today");
+const OPEN_DATE = isIsoParam("date");
+const TEST_TAB = params.get("tab");
+const REAL_TODAY = isoLocal(new Date());
+const TODAY = TEST_TODAY || REAL_TODAY;
+if (TEST_TODAY || TEST_TAB) {
+  $("testbar").hidden = false;
+  $("testbar").textContent = "PREVIEW" + (TEST_TODAY ? " · pretending today is " + fmt(TEST_TODAY, { month: "short", day: "numeric", year: "numeric" }) : "") + (TEST_TAB ? " · tab: " + TEST_TAB : "");
+}
+const helper = q => HELPER_URL + "?" + q + (TEST_TAB ? "&tab=" + encodeURIComponent(TEST_TAB) : "");
+
+/* ═════════════ State ═════════════ */
+let plan = null;              // { firstDate, lastDate, totalDays, days: [{date, readings}] }
+let resources = [];           // [{book, type, title, source, link, details}]
+let phase = "during";         // before | during | after
+let tab = "today";            // today | plan | resources | allres | home
+let viewDate = TODAY;
+let resBook = null;           // book shown on the Resources tab
+const dayCache = {};
+let reqId = 0;
+let done = new Set(store.get(K.done, []));
+
+/* ═════════════ Display settings ═════════════ */
+let sizeIdx = store.get(K.size, 2);
+let theme = store.get(K.theme, "auto");
+function applyDisplay() {
+  document.documentElement.style.setProperty("--passage-size", SIZES[sizeIdx] + "px");
+  document.documentElement.dataset.theme = theme;
+  $("sizeDots").innerHTML = SIZES.map((_, i) => '<i class="' + (i === sizeIdx ? "on" : "") + '"></i>').join("");
+  [...$("themeSeg").children].forEach(b => b.classList.toggle("on", b.dataset.theme === theme));
+  $("smaller").disabled = sizeIdx === 0; $("larger").disabled = sizeIdx === SIZES.length - 1;
+}
+$("smaller").onclick = () => { sizeIdx = Math.max(0, sizeIdx - 1); store.set(K.size, sizeIdx); applyDisplay(); };
+$("larger").onclick = () => { sizeIdx = Math.min(SIZES.length - 1, sizeIdx + 1); store.set(K.size, sizeIdx); applyDisplay(); };
+[...$("themeSeg").children].forEach(b => b.onclick = () => { theme = b.dataset.theme; store.set(K.theme, theme); applyDisplay(); });
+const openSheet = open => { $("sheet").classList.toggle("open", open); $("scrim").style.display = open ? "block" : "none"; };
+$("openSettings").onclick = () => openSheet(true);
+$("closeSettings").onclick = $("scrim").onclick = () => openSheet(false);
+applyDisplay();
+
+/* ═════════════ Icons ═════════════ */
+const svg = (d, w) => '<svg viewBox="0 0 24 24" width="' + (w || 22) + '" height="' + (w || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const ICONS = {
+  video: svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>'),
+  article: svg('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>'),
+  podcast: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+  link: svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  book: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  books: svg('<path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.5l3.8 1-3.9 14.5-3.8-1"/>', 16),
+  calendar: svg('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', 24),
+  rest: svg('<path d="M4 10h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c0 1 1 1.5 1 2.5s-1 1.5-1 2.5M12 3.5c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/>', 26),
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 30)
+};
+const endorseHTML = label => '<div class="endorse"><span>' + label + '</span><img class="on-light" src="sm-primary.svg" alt="South Main Baptist Church"><img class="on-dark" src="sm-primary-white.svg" alt="South Main Baptist Church"></div>';
+const typeIcon = t => ICONS[(t || "").toLowerCase()] || ICONS.link;
+
+/* ═════════════ Install banner ═════════════ */
+const isStandalone = () => window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
+const isIOSSafari = isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; if (tab === "home") render(); });
+window.addEventListener("appinstalled", () => { deferredPrompt = null; if (tab === "home") render(); });
+
+const SHARE_ICON = '<svg class="shareicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+function installHTML() {
+  if (isStandalone() || store.get(K.hideInstall, false)) return "";
+  let body;
+  if (isIOSSafari) body = '<p>Tap the Share button ' + SHARE_ICON + ' at the bottom of Safari, then choose <b>Add to Home Screen</b>.</p>';
+  else if (isIOS) body = '<p>Open this page in <b>Safari</b>, tap the Share button ' + SHARE_ICON + ', then choose <b>Add to Home Screen</b>.</p>';
+  else if (deferredPrompt) body = '<p>Install the app for one-tap access to each day’s reading.</p><button class="installbtn" id="installBtn">Install app</button>';
+  else body = '<p>Use your browser’s menu and choose <b>Install app</b> or <b>Add to Home Screen</b>.</p>';
+  return '<div class="install"><button class="x" id="hideInstall" aria-label="Dismiss">×</button><img src="apple-touch-icon.png" alt="' + esc(APP_NAME) + ' app icon"><div><h3>Add ' + esc(APP_NAME) + ' to your home screen</h3>' + body + '</div></div>';
+}
+function wireInstall() {
+  if ($("hideInstall")) $("hideInstall").onclick = () => { store.set(K.hideInstall, true); render(); };
+  if ($("installBtn")) $("installBtn").onclick = async () => { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; render(); };
+}
+
+/* ═════════════ Audio ═════════════ */
+const audio = $("audio");
+let audioRef = null;
+const RATES = [1, 1.25, 1.5, 0.75];
+let rateIdx = 0;
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const ICON_LOAD = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>';
+
+function playerHTML(ref, i) {
+  return '<div class="player" data-ref="' + esc(ref) + '" id="player' + i + '">' +
+    '<button class="play" aria-label="Play audio">' + ICON_PLAY + '</button>' +
+    '<div class="ptrack"><div class="ptitle">Listen · ' + esc(ref) + '</div>' +
+    '<input class="scrub" type="range" min="0" max="1000" value="0" aria-label="Seek">' +
+    '<div class="ptime"><span class="cur">0:00</span><span class="dur">--:--</span></div></div>' +
+    '<button class="speed" aria-label="Playback speed">' + RATES[rateIdx] + '×</button></div>';
+}
+function stopAudio() { audio.pause(); audio.removeAttribute("src"); audio.load(); audioRef = null; syncPlayers(); }
+function syncPlayers() {
+  document.querySelectorAll(".player").forEach(p => {
+    const mine = p.dataset.ref === audioRef;
+    const btn = p.querySelector(".play");
+    btn.innerHTML = mine && !audio.paused ? ICON_PAUSE : (mine && audio.dataset.loading === "1" ? ICON_LOAD : ICON_PLAY);
+    btn.setAttribute("aria-label", mine && !audio.paused ? "Pause audio" : "Play audio");
+    const d = mine ? audio.duration : NaN, c = mine ? audio.currentTime : 0;
+    p.querySelector(".cur").textContent = mmss(c);
+    p.querySelector(".dur").textContent = mine ? mmss(d) : (p.dataset.dur || "--:--");
+    if (!p.dataset.dragging) p.querySelector(".scrub").value = mine && d ? Math.round(c / d * 1000) : 0;
+    p.querySelector(".speed").textContent = RATES[rateIdx] + "×";
+  });
+}
+async function togglePlay(ref) {
+  if (audioRef === ref && audio.src) { audio.paused ? audio.play() : audio.pause(); return; }
+  audio.pause(); audioRef = ref; audio.dataset.loading = "1"; syncPlayers();
+  try {
+    const r = await (await fetch(helper("action=audio&ref=" + encodeURIComponent(ref)))).json();
+    if (!r.ok) throw new Error(r.error);
+    if (audioRef !== ref) return;
+    audio.src = r.url; audio.playbackRate = RATES[rateIdx];
+    if ("mediaSession" in navigator) try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: ref + " (ESV)", artist: APP_NAME, artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
+      navigator.mediaSession.setActionHandler("seekbackward", () => { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+      navigator.mediaSession.setActionHandler("seekforward", () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 15); });
+    } catch (e) {}
+    await audio.play();
+  } catch (e) {
+    audioRef = null;
+    alertInline("Couldn’t load the audio. Please try again.");
+  } finally { audio.dataset.loading = "0"; syncPlayers(); }
+}
+function alertInline(msg) {
+  const el = document.createElement("div"); el.className = "state"; el.style.padding = "8px"; el.textContent = msg;
+  const first = document.querySelector(".player"); if (first) first.after(el); setTimeout(() => el.remove(), 4000);
+}
+["play", "pause", "timeupdate", "loadedmetadata", "ended", "waiting", "playing"].forEach(ev => audio.addEventListener(ev, syncPlayers));
+function wirePlayers() {
+  document.querySelectorAll(".player").forEach(p => {
+    const ref = p.dataset.ref;
+    p.querySelector(".play").onclick = () => togglePlay(ref);
+    p.querySelector(".speed").onclick = () => { rateIdx = (rateIdx + 1) % RATES.length; audio.playbackRate = RATES[rateIdx]; syncPlayers(); };
+    const s = p.querySelector(".scrub");
+    s.oninput = () => { p.dataset.dragging = "1"; if (audioRef === ref && audio.duration) p.querySelector(".cur").textContent = mmss(s.value / 1000 * audio.duration); };
+    s.onchange = () => { delete p.dataset.dragging; if (audioRef === ref && audio.duration) audio.currentTime = s.value / 1000 * audio.duration; };
+  });
+  syncPlayers();
+}
+
+/* ═════════════ Plan helpers ═════════════ */
+const dayOf = date => plan ? plan.days.find(d => d.date === date) : null;
+const inPlan = date => plan && plan.totalDays && date >= plan.firstDate && date <= plan.lastDate;
+function computePhase() {
+  if (!plan || !plan.totalDays) return "before";
+  if (TODAY < plan.firstDate) return "before";
+  if (TODAY > plan.lastDate) return "after";
+  return "during";
+}
+function planBarHTML() {
+  if (phase !== "during") return "";
+  const n = daysBetween(plan.firstDate, TODAY) + 1, total = plan.totalDays;
+  const pct = Math.max(1, Math.round(n / total * 100));
+  return '<div class="planbar"><div class="meta"><span>Day ' + n + ' of ' + total + '</span><span>' + pct + '% through the plan</span></div>' +
+    '<div class="bar"><span style="width:' + pct + '%"></span></div></div>';
+}
+// The book someone is reading on a given date (rest days look back to the last reading)
+function currentBook(date) {
+  if (!plan || !plan.days.length) return null;
+  let found = null;
+  for (const d of plan.days) {
+    if (d.date > date && found) break;
+    const real = d.readings.find(r => !isRestRef(r.reference));
+    if (real) found = bookOf(real.reference);
+    if (d.date >= date && found) break;
+  }
+  return found;
+}
+const resourcesFor = book => book ? resources.filter(r => sameBook(r.book, book)) : [];
+
+/* ═════════════ Views ═════════════ */
+function render() {
+  const endorsed = tab === "home" || (tab === "today" && ((phase === "before" && !inPlan(viewDate)) || (phase === "after" && viewDate > plan.lastDate)));
+  $("smline").hidden = endorsed;
+  $("tabToday").classList.toggle("on", tab === "today");
+  $("tabPlan").classList.toggle("on", tab === "plan");
+  $("tabRes").classList.toggle("on", tab === "resources" || tab === "allres");
+  if (tab === "home") return renderHome();
+  if (tab === "plan") return renderPlan();
+  if (tab === "resources") return renderResources();
+  if (tab === "allres") return renderAllResources();
+  if (phase === "before" && !inPlan(viewDate)) return renderHome();
+  if (phase === "after" && viewDate > plan.lastDate) return renderFinished();
+  return renderToday();
+}
+
+function renderHome() {
+  let block;
+  if (phase === "before" && plan && plan.totalDays) {
+    const n = daysBetween(TODAY, plan.firstDate);
+    block = '<div class="countdown"><b>' + n + '</b><span>' + (n === 1 ? "day" : "days") + ' until we begin · ' + fmt(plan.firstDate, { weekday: "long", month: "long", day: "numeric" }) + '</span></div>';
+  } else if (phase === "during") {
+    block = '<button class="cta" id="goToday">Go to today’s reading</button>';
+  } else if (phase === "after") {
+    block = '<div class="countdown"><b>✓</b><span>The plan finished on ' + fmt(plan.lastDate, { month: "long", day: "numeric", year: "numeric" }) + '</span></div>';
+  } else block = "";
+  $("view").innerHTML =
+    '<section class="hero"><img class="logo on-light" src="logo-primary.svg" alt="' + esc(APP_NAME) + '"><img class="logo on-dark" src="logo-primary-white.svg" alt="' + esc(APP_NAME) + '">' +
+    '<p>' + esc(WELCOME) + '</p>' + block + '</section>' + installHTML() + endorseHTML("A reading plan from");
+  if ($("goToday")) $("goToday").onclick = () => { tab = "today"; viewDate = TODAY; render(); };
+  wireInstall();
+}
+
+function renderFinished() {
+  $("view").innerHTML =
+    '<section class="hero"><div class="ic">' + ICONS.check + '</div><h1>You made it.</h1><p>The reading plan finished on ' + fmt(plan.lastDate, { weekday: "long", month: "long", day: "numeric" }) +
+    '. Every reading is still available in the Plan tab.</p><button class="cta" id="seePlan">Browse all readings</button></section>' + endorseHTML("Thanks for reading with");
+  $("seePlan").onclick = () => { tab = "plan"; render(); };
+}
+
+function segHTML() {
+  const opts = [[-1, "Yesterday"], [0, "Today"], [1, "Tomorrow"]];
+  return '<div class="seg" id="daySeg">' + opts.map(([off, label]) => {
+    const d = shiftIso(TODAY, off);
+    const ok = inPlan(d);
+    return '<button data-date="' + d + '" class="' + (viewDate === d ? "on" : "") + '"' + (ok ? "" : " disabled") + '>' + label + '</button>';
+  }).join("") + '</div>';
+}
+
+function dayHeadHTML(date, isRest) {
+  const near = Math.abs(daysBetween(TODAY, date)) <= 1;
+  const n = inPlan(date) ? daysBetween(plan.firstDate, date) + 1 : 0;
+  const back = (!near || phase !== "during") ? '<button class="linkbtn" id="backToday">' + (phase === "during" ? "Back to today" : "Back to plan") + '</button>' : "";
+  if (isRest) return back ? '<div class="dayhead">' + back + '</div>' : "";
+  return '<div class="dayhead"><div class="date">' + fmt(date, { weekday: "long", month: "long", day: "numeric" }) + '</div>' +
+    '<div class="sub">' + (date === TODAY && phase === "during" ? "Today’s reading" : (n ? "Day " + n + " of " + plan.totalDays : "")) + '</div>' + back + '</div>';
+}
+
+function resCardHTML(book) {
+  if (!resourcesFor(book).length) return "";
+  return '<button class="rescard" id="resCard" data-book="' + esc(book) + '"><span class="ic">' + ICONS.book + '</span>' +
+    '<span class="t"><b>Resources for ' + esc(book) + '</b><span>Go deeper in the book you’re reading.</span></span><span class="go" aria-hidden="true">›</span></button>';
+}
+function wireResCard() {
+  if ($("resCard")) $("resCard").onclick = () => { stopAudio(); resBook = $("resCard").dataset.book; tab = "resources"; render(); window.scrollTo(0, 0); };
+}
+
+function renderRest(date) {
+  // "This week": the readings from Monday through Sunday around this rest day
+  const d0 = parseIso(date), mon = shiftIso(date, -((d0.getDay() + 6) % 7));
+  const week = [];
+  for (let i = 0; i < 7; i++) {
+    const d = dayOf(shiftIso(mon, i));
+    if (d && !isRestDay(d)) week.push(d);
+  }
+  $("readingArea").innerHTML =
+    '<section class="rest"><div class="ic">' + ICONS.rest + '</div>' +
+    '<div class="when">' + esc(fmt(date, { weekday: "long", month: "long", day: "numeric" })) + '</div>' +
+    '<h1>Rest Day</h1><p>No new reading today. Take a breath, look back over the week, or catch up on anything you missed.</p></section>' +
+    (week.length ? '<div class="weekhead">Catch up on the past week’s reading</div>' + week.map(d =>
+      '<button class="wk" data-date="' + d.date + '"><span class="dn">' + fmt(d.date, { weekday: "short" }) + '</span>' +
+      '<span class="r">' + d.readings.map(r => esc(r.reference)).join(" · ") + '</span>' +
+      (done.has(d.date) ? '<span class="ok">✓</span>' : '') + '<span class="chev">›</span></button>').join("") : "") +
+    resCardHTML(currentBook(date));
+  document.querySelectorAll(".wk").forEach(b => b.onclick = () => { stopAudio(); viewDate = b.dataset.date; renderToday(); window.scrollTo(0, 0); });
+  wireResCard();
+}
+
+async function renderToday() {
+  const date = viewDate;
+  const myId = ++reqId;
+  const rest = isRestDay(dayOf(date));
+  $("view").innerHTML = planBarHTML() + (phase === "during" ? segHTML() : "") + dayHeadHTML(date, rest) +
+    '<div id="readingArea">' + (rest ? "" : '<div class="state"><div class="spinner"></div>Loading…</div>') + '</div>';
+  wireHead();
+  if (rest) return renderRest(date);
+
+  try {
+    const data = dayCache[date] || (dayCache[date] = await (await fetch(helper("date=" + encodeURIComponent(date)))).json());
+    if (myId !== reqId) return;
+    if (!data.ok) { delete dayCache[date]; throw new Error(data.error || "Something went wrong"); }
+    if (data.rest) return renderRest(date);
+    const readings = data.readings.filter(r => !r.rest);
+    if (!readings.length) { $("readingArea").innerHTML = '<div class="state">No reading is scheduled for this day.</div>'; return; }
+    const isDone = done.has(date);
+    $("readingArea").innerHTML = readings.map((r, i) =>
+      '<section class="reading' + (isDone ? " is-complete" : "") + '">' +
+        '<span class="donetag">✓ Completed</span>' +
+        '<div class="label">' + esc(r.label) + '</div>' +
+        '<div class="ref">' + esc(r.reference) + '</div>' +
+        playerHTML(r.reference, i) +
+        '<div class="passage">' + r.html + '</div>' +
+      '</section>').join("") +
+      '<button class="complete' + (isDone ? " is-done" : "") + '" id="complete">' + (isDone ? "✓ Completed · tap to undo" : "Mark as complete") + '</button>' +
+      resCardHTML(bookOf(readings[0].reference));
+    $("complete").onclick = () => toggleComplete(date);
+    wirePlayers();
+    wireResCard();
+  } catch (err) {
+    if (myId !== reqId) return;
+    delete dayCache[date];
+    $("readingArea").innerHTML = '<div class="state">Couldn’t load the reading.<br><small>' + esc(err.message) + '</small><br><button class="retry" id="retry">Try again</button></div>';
+    $("retry").onclick = () => renderToday();
+  }
+}
+function wireHead() {
+  if ($("daySeg")) [...$("daySeg").children].forEach(b => b.onclick = () => { if (b.dataset.date !== viewDate) { stopAudio(); viewDate = b.dataset.date; renderToday(); } });
+  if ($("backToday")) $("backToday").onclick = () => { stopAudio(); if (phase === "during") { viewDate = TODAY; renderToday(); } else { tab = "plan"; render(); } };
+}
+function toggleComplete(date) {
+  done.has(date) ? done.delete(date) : done.add(date);
+  // keep storage small: only remember the last 400 days
+  const cutoff = shiftIso(REAL_TODAY, -400);
+  done = new Set([...done].filter(d => d >= cutoff));
+  store.set(K.done, [...done]);
+  const isDone = done.has(date);
+  document.querySelectorAll(".reading").forEach(s => s.classList.toggle("is-complete", isDone));
+  const b = $("complete"); b.classList.toggle("is-done", isDone); b.textContent = isDone ? "✓ Completed · tap to undo" : "Mark as complete";
+}
+
+function renderPlan() {
+  if (!plan || !plan.totalDays) { $("view").innerHTML = '<div class="state">The reading plan hasn’t been posted yet.</div>'; return; }
+  let html = planBarHTML() + '<div class="listtop"><div class="listhead">Reading plan</div><div class="range">' +
+    fmt(plan.firstDate, { month: "short", day: "numeric", year: "numeric" }) + ' – ' + fmt(plan.lastDate, { month: "short", day: "numeric", year: "numeric" }) + '</div></div>';
+  let month = "";
+  plan.days.forEach(d => {
+    const m = fmt(d.date, { month: "long", year: "numeric" });
+    if (m !== month) { month = m; html += '<div class="month">' + m + '</div>'; }
+    const today = d.date === TODAY, rest = isRestDay(d);
+    const refs = d.readings.map(r => esc(r.reference)).join(" · ") || "—";
+    html += '<button class="row' + (today ? " is-today" : "") + (rest ? " is-rest" : "") + '" data-date="' + d.date + '">' +
+      '<span class="d"><b>' + parseIso(d.date).getDate() + '</b>' + fmt(d.date, { weekday: "short" }) + '</span>' +
+      '<span class="r">' + refs + (today ? '<span class="tag">Today</span>' : '') + '</span>' +
+      (done.has(d.date) ? '<span class="ok" aria-label="Completed">✓</span>' : '') + '<span class="chev">›</span></button>';
+  });
+  $("view").innerHTML = html;
+  document.querySelectorAll(".row").forEach(r => r.onclick = () => { stopAudio(); viewDate = r.dataset.date; tab = "today"; render(); window.scrollTo(0, 0); });
+  const t = document.querySelector(".row.is-today"); if (t) t.scrollIntoView({ block: "center" });
+}
+
+function renderResources() {
+  const readingBook = currentBook(phase === "before" && plan && plan.firstDate ? plan.firstDate : TODAY);
+  const book = resBook || readingBook;
+  const list = resourcesFor(book);
+  const isNow = book && readingBook && sameBook(book, readingBook);
+  let note = "";
+  if (isNow) {
+    const d = dayOf(TODAY);
+    const real = d && d.readings.find(r => !isRestRef(r.reference));
+    note = phase === "during" ? (real ? "Today’s reading · " + esc(real.reference) : "This week’s book") : (phase === "before" ? "Where we start" : "");
+  }
+  if (phase === "before") return renderResourcesSoon();
+  $("view").innerHTML =
+    '<div class="pagehead"><div class="reshead"><h1>Resources</h1>' + (resources.length ? '<button class="pill" id="browseAll">' + ICONS.books + 'All books</button>' : '') + '</div><p>Hand-picked by ' + esc(CHURCH) + ' to go deeper in the book you’re reading now.</p></div>' +
+    (book ? '<div class="chiprow"><span class="chip">' + esc(book) + '</span>' + (note ? '<span class="chipnote">' + note + '</span>' : '') + '</div>' : '<div style="height:12px"></div>') +
+    (list.length ? list.map(r => {
+      const href = /^https?:\/\//i.test(r.link) ? r.link : "";
+      const tagOpen = href ? '<a class="res" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' : '<div class="res">';
+      return tagOpen + '<span class="ic">' + typeIcon(r.type) + '</span><span class="b">' +
+        (r.type ? '<span class="ty">' + esc(r.type) + '</span>' : '') +
+        '<span class="ti">' + esc(r.title) + '</span>' +
+        (r.source ? '<span class="so">' + esc(r.source) + '</span>' : '') +
+        (r.details ? '<span class="de">' + esc(r.details) + '</span>' : '') +
+        '</span>' + (href ? '<span class="ext" aria-hidden="true">↗</span></a>' : '</div>');
+    }).join("") : '<div class="empty">' + (book ? 'No resources have been added for ' + esc(book) + ' yet.' : 'Resources will appear here once the plan begins.') + '</div>');
+  if ($("browseAll")) $("browseAll").onclick = () => { tab = "allres"; render(); window.scrollTo(0, 0); };
+}
+
+function renderResourcesSoon() {
+  const n = plan && plan.firstDate ? daysBetween(TODAY, plan.firstDate) : 0;
+  const start = plan && plan.firstDate ? fmt(plan.firstDate, { weekday: "long", month: "long", day: "numeric" }) : "";
+  const first = plan && plan.firstDate ? currentBook(plan.firstDate) : null;
+  $("view").innerHTML =
+    '<div class="pagehead"><h1>Resources</h1><p>Hand-picked by ' + esc(CHURCH) + ' to go deeper in the book you’re reading now.</p></div>' +
+    '<section class="soon"><div class="ic">' + ICONS.calendar + '</div>' + (start ? '<div class="when">Opens ' + esc(start) + '</div>' : '') +
+    '<h2>Resources Available Soon</h2><p>When we begin' + (first ? ' in ' + esc(first) : '') + ', curated resources from ' + esc(CHURCH) + ' will show up here.</p></section>' +
+    (n > 0 ? '<div class="countdown" style="max-width:none;text-align:center"><b>' + n + '</b><span>' + (n === 1 ? "day" : "days") + ' until we begin · ' + esc(start) + '</span></div>' : '') +
+    '<button class="cta" id="soonBack" style="display:block;width:100%">Back to Today</button>';
+  $("soonBack").onclick = () => { tab = "home"; render(); window.scrollTo(0, 0); };
+}
+
+function renderAllResources() {
+  if (phase === "before") return renderResourcesSoon();
+  const readingBook = currentBook(phase === "before" && plan && plan.firstDate ? plan.firstDate : TODAY);
+  const back = resBook || readingBook;
+  const counts = {};
+  resources.forEach(r => { const b = BOOKS.find(x => sameBook(x, r.book)) || r.book; counts[b] = (counts[b] || 0) + 1; });
+  const books = Object.keys(counts).sort((a, b) => {
+    const ia = BOOKS.indexOf(a), ib = BOOKS.indexOf(b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+  $("view").innerHTML =
+    '<div class="pagehead">' + (back ? '<button class="linkbtn" id="backRes" style="padding:6px 0">‹ Back to ' + esc(back) + '</button>' : '') +
+    '<h1>All Resources</h1><p>Every book ' + esc(CHURCH) + ' has added resources for, in Bible order.</p></div><div style="height:14px"></div>' +
+    (books.length ? books.map(b => '<button class="bk' + (readingBook && sameBook(b, readingBook) ? " now" : "") + '" data-book="' + esc(b) + '"><span class="n">' + esc(b) +
+      (readingBook && sameBook(b, readingBook) && phase !== "after" ? '<span class="tag">Reading now</span>' : '') + '</span><span class="c">' + counts[b] + (counts[b] === 1 ? " resource" : " resources") + '</span><span class="chev">›</span></button>').join("")
+      : '<div class="empty">No resources have been added yet.</div>');
+  if ($("backRes")) $("backRes").onclick = () => { tab = "resources"; render(); };
+  document.querySelectorAll(".bk").forEach(b => b.onclick = () => { resBook = b.dataset.book; tab = "resources"; render(); window.scrollTo(0, 0); });
+}
+
+/* ═════════════ Refresh (reloads the app and pulls the latest readings) ═════════════ */
+$("refresh").onclick = () => {
+  $("refresh").classList.add("spin");
+  stopAudio();
+  try { sessionStorage.setItem("dr.restore", JSON.stringify({ tab, viewDate, resBook })); } catch (e) {}
+  location.reload();
+};
+
+/* ═════════════ Navigation ═════════════ */
+$("brand").onclick = () => { stopAudio(); tab = "home"; render(); window.scrollTo(0, 0); };
+$("tabToday").onclick = () => { stopAudio(); tab = "today"; viewDate = TODAY; render(); window.scrollTo(0, 0); };
+$("tabPlan").onclick = () => { stopAudio(); tab = "plan"; render(); };
+$("tabRes").onclick = () => { stopAudio(); resBook = null; tab = "resources"; render(); window.scrollTo(0, 0); };
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !TEST_TODAY && isoLocal(new Date()) !== REAL_TODAY) location.reload();
+});
+
+/* ═════════════ Start ═════════════ */
+function tidyPlan(p) {
+  // Rest days before the first reading or after the last one aren't part of the plan
+  let days = (p.days || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  while (days.length && !days[0].readings.some(r => !isRestRef(r.reference))) days.shift();
+  while (days.length && !days[days.length - 1].readings.some(r => !isRestRef(r.reference))) days.pop();
+  const firstDate = days.length ? days[0].date : null, lastDate = days.length ? days[days.length - 1].date : null;
+  return { ok: true, days, firstDate, lastDate, totalDays: days.length ? daysBetween(firstDate, lastDate) + 1 : 0 };
+}
+async function start() {
+  try {
+    const [p, r] = await Promise.all([
+      fetch(helper("action=plan")).then(x => x.json()),
+      fetch(helper("action=resources")).then(x => x.json()).catch(() => ({ ok: false }))
+    ]);
+    if (!p.ok) throw new Error(p.error || "Something went wrong");
+    plan = tidyPlan(p);
+    resources = r && r.ok ? r.resources : [];
+    phase = computePhase();
+    if (phase === "before") tab = "home";
+    if (phase === "after") viewDate = shiftIso(plan.lastDate, 1);
+    if (OPEN_DATE && inPlan(OPEN_DATE)) { tab = "today"; viewDate = OPEN_DATE; }
+    try {
+      const s = JSON.parse(sessionStorage.getItem("dr.restore") || "null");
+      sessionStorage.removeItem("dr.restore");
+      if (s) { tab = s.tab; viewDate = s.viewDate; resBook = s.resBook || null; }
+    } catch (e) {}
+    render();
+  } catch (err) {
+    $("view").innerHTML = '<div class="state">Couldn’t load the reading plan.<br><small>' + esc(err.message) + '</small><br><button class="retry" id="retry">Try again</button></div>';
+    $("retry").onclick = start;
+  }
+}
+start();
+</script>
+</body>
+</html>
