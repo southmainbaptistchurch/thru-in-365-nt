@@ -30,18 +30,21 @@
     --ink: #003462; --text: #252525; --muted: #6b7280; --line: #ebe2cc;
     --paper: #fbf6ea; --card: #ffffff; --accent: #fbad18; --accent-text: #9c6800; --accent-soft: #fef1d2;
     --done: #2f6b4f; --done-soft: #e6f1ea; --track: #f1e8d3; --btn-text: #fbf6ea;
+    --kids-bg: #efe6d3; --kids-text: #6e5a36; --stu-bg: #e3e8ee; --stu-text: #3e4c5e;
     --passage-size: 19px;
   }
   :root[data-theme="dark"] {
     --ink: #fbf6ea; --text: #e6e0d2; --muted: #a3adbf; --line: #24375c;
     --paper: #0b1528; --card: #111f39; --accent: #fbad18; --accent-text: #fbad18; --accent-soft: #3a2f12;
     --done: #7cc49c; --done-soft: #17261e; --track: #24375c; --btn-text: #0b1528;
+    --kids-bg: #2d2a22; --kids-text: #d9c7a3; --stu-bg: #1f2b40; --stu-text: #b9c6d8;
   }
   @media (prefers-color-scheme: dark) {
     :root[data-theme="auto"] {
       --ink: #fbf6ea; --text: #e6e0d2; --muted: #a3adbf; --line: #24375c;
       --paper: #0b1528; --card: #111f39; --accent: #fbad18; --accent-text: #fbad18; --accent-soft: #3a2f12;
       --done: #7cc49c; --done-soft: #17261e; --track: #24375c; --btn-text: #0b1528;
+    --kids-bg: #2d2a22; --kids-text: #d9c7a3; --stu-bg: #1f2b40; --stu-text: #b9c6d8;
     }
   }
   /* Logos: color version on light, white version on dark */
@@ -172,6 +175,10 @@
   .res .ic { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent-text); }
   .res .ic svg { width: 22px; height: 22px; }
   .res .b { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .res .tyrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .aud { font-size: 11px; font-weight: 600; letter-spacing: .03em; line-height: 1.6; padding: 1px 8px; border-radius: 99px; }
+  .aud-kids { background: var(--kids-bg); color: var(--kids-text); }
+  .aud-students { background: var(--stu-bg); color: var(--stu-text); }
   .res .ty { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); font-weight: 600; }
   .res .ti { font-family: "Platypi", Georgia, serif; font-weight: 600; font-size: 18px; color: var(--ink); margin-top: 2px; }
   .res .so { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
@@ -353,7 +360,7 @@ const helper = q => HELPER_URL + "?" + q + (TEST_TAB ? "&tab=" + encodeURICompon
 
 /* ═════════════ State ═════════════ */
 let plan = null;              // { firstDate, lastDate, totalDays, days: [{date, readings}] }
-let resources = [];           // [{book, type, title, source, link, details}]
+let resources = [];           // [{book, type, title, source, link, details, audience}]
 let phase = "during";         // before | during | after
 let tab = "today";            // today | plan | resources | allres | home
 let viewDate = TODAY;
@@ -696,13 +703,23 @@ function renderResources() {
       const href = /^https?:\/\//i.test(r.link) ? r.link : "";
       const tagOpen = href ? '<a class="res" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' : '<div class="res">';
       return tagOpen + '<span class="ic">' + typeIcon(r.type) + '</span><span class="b">' +
-        (r.type ? '<span class="ty">' + esc(r.type) + '</span>' : '') +
+        ((r.type || audOf(r)) ? '<span class="tyrow">' + (r.type ? '<span class="ty">' + esc(r.type) + '</span>' : '') + audTag(r) + '</span>' : '') +
         '<span class="ti">' + esc(r.title) + '</span>' +
         (r.source ? '<span class="so">' + esc(r.source) + '</span>' : '') +
         (r.details ? '<span class="de">' + esc(r.details) + '</span>' : '') +
         '</span>' + (href ? '<span class="ext" aria-hidden="true">↗</span></a>' : '</div>');
     }).join("") : '<div class="empty">' + (book ? 'No resources have been added for ' + esc(book) + ' yet.' : 'Resources will appear here once the plan begins.') + '</div>');
   if ($("browseAll")) $("browseAll").onclick = () => { tab = "allres"; render(); window.scrollTo(0, 0); };
+}
+
+// Optional Audience column in the Sheet: "Kids" or "Students" (blank = everyone)
+function audOf(r) {
+  const a = String(r.audience || "").trim();
+  return /^kid/i.test(a) ? "Kids" : /^student/i.test(a) ? "Students" : "";
+}
+function audTag(r) {
+  const a = audOf(r);
+  return a ? '<span class="aud aud-' + a.toLowerCase() + '">' + a + '</span>' : "";
 }
 
 function renderResourcesSoon() {
