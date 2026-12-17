@@ -500,7 +500,7 @@ function planBarHTML() {
   if (phase !== "during") return "";
   const n = daysBetween(plan.firstDate, TODAY) + 1, total = plan.totalDays;
   const pct = Math.max(1, Math.round(n / total * 100));
-  return '<div class="planbar"><div class="meta"><span>Day ' + n + ' of ' + total + '</span><span>' + pct + '% through the plan</span></div>' +
+  return '<div class="planbar"><div class="meta"><span>Day ' + n + '</span><span>' + pct + '% through the plan</span></div>' +
     '<div class="bar"><span style="width:' + pct + '%"></span></div></div>';
 }
 // The book someone is reading on a given date (rest days look back to the last reading)
@@ -572,7 +572,7 @@ function dayHeadHTML(date, isRest) {
   const back = (!near || phase !== "during") ? '<button class="linkbtn" id="backToday">' + (phase === "during" ? "Back to today" : "Back to plan") + '</button>' : "";
   if (isRest) return back ? '<div class="dayhead">' + back + '</div>' : "";
   return '<div class="dayhead"><div class="date">' + fmt(date, { weekday: "long", month: "long", day: "numeric" }) + '</div>' +
-    '<div class="sub">' + (date === TODAY && phase === "during" ? "Today’s reading" : (n ? "Day " + n + " of " + plan.totalDays : "")) + '</div>' + back + '</div>';
+    '<div class="sub">' + (date === TODAY && phase === "during" ? "Today’s reading" : (n ? "Day " + n : "")) + '</div>' + back + '</div>';
 }
 
 function resCardHTML(book) {
